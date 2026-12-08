@@ -1,8 +1,32 @@
+# Python
 .venv/
+venv/
 __pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Data never goes in the repo (see README for sources)
+data/
 *.csv
 *.csv.gz
 *.zip
 *.parquet
-*.log
+*.duckdb
+*.duckdb.wal
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Secrets
 .env
+.env.*
+!.env.example
+*.pem
+*-sa.json
+service-account*.json
+
+# OS / editor / logs
+.DS_Store
+.idea/
+.vscode/
+*.log

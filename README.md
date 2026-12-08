@@ -4,11 +4,16 @@ Where does delay propagate through an airline's network, and what does it cost t
 BTS on-time data (2010–2025) + NOAA hourly weather + SEC financial statements.
 
 ## Layout
-- spark/bronze_to_silver.py — BTS CSV → Parquet, cause totals, rotation window per tail-day
-- checks/eda_duckdb.sql — DuckDB recomputation of the Spark aggregates (ask it twice)
+- `spark/bronze_to_silver.py` — BTS CSV → Parquet, cause totals, rotation window per tail-day
+- `verification/late_aircraft_share.sql` — DuckDB recomputation of the Spark aggregates (ask it twice)
+- `sql/`, `mongo/`, `notebooks/`, `tests/` — DuckDB models/EDA, Mongo loaders + Atlas Search, EDA notebooks, tests
+- `docs/` — course brief (`assignment.md`), GCP operating policy (`GCP_GUARDRAILS.md`), figures
+
+## Setup
+Copy `.env.example` to `.env` and fill in values. `.env` is gitignored; no data or secrets are committed.
 
 ## Week 8 status
 Two months loaded (Jan, Jul 2024): 1,181,884 legs, 534 MB raw CSV.
 Late-aircraft share of delay minutes: 41.2% (Spark and DuckDB agree).
-Chain continuity: 98.6%. Rotation window reordered by actual departure after finding
-next-day flights interleaved with the scheduled day.
+Chain continuity: 99.4% (up from 98.6% after reordering the rotation window by actual
+departure, having found next-day flights interleaved with the scheduled day).
