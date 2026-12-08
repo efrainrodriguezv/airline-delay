@@ -1,7 +1,7 @@
 # Airline delay propagation — ADSP 32030 final project
 
 Where does delay propagate through an airline's network, and what does it cost the carrier?
-BTS on-time data (2010–2025) + NOAA hourly weather + SEC financial statements.
+BTS on-time data (2003–2025) + NOAA hourly weather + SEC financial statements.
 
 ## Layout
 - `spark/bronze_to_silver.py` — BTS CSV → Parquet, cause totals, rotation window per tail-day

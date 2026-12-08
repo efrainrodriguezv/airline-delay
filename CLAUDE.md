@@ -50,7 +50,7 @@ Neo4j, Airflow, Pub/Sub, BigQuery and LangGraph **do not count**. Keep any of th
 
 | Source | Content | How obtained | Right to use | Size / rows |
 |---|---|---|---|---|
-| **BTS On-Time Performance** (Reporting Carrier) | Per-leg schedule/actual times, delay causes, tail number, operating vs marketing carrier | Monthly zip downloads → GCS | US federal public data | **TODO:** fill in actual full-history row count + raw/Parquet size (target 2010–2025; the earlier ~75 GB raw estimate was for 2003–2025, so re-measure) |
+| **BTS On-Time Performance** (Reporting Carrier) | Per-leg schedule/actual times, delay causes, tail number, operating vs marketing carrier | Monthly zip downloads → GCS | US federal public data | **TODO:** fill in actual full-history row count + raw/Parquet size (target 2003–2025, ~75 GB raw) |
 | **NOAA hourly (ISD / LCD)** | Station observations near airports | NOAA bulk download → GCS | US federal public data | **TODO** |
 | **SEC EDGAR (10-K text + XBRL financials)** | Carrier cost lines; filing text for Atlas Search | EDGAR API (needs a `User-Agent` header with contact email) | Public filings | **TODO** |
 | **DOT Form 41** (if used) | Airline cost detail by carrier | BTS TranStats | US federal public data | **TODO** |
