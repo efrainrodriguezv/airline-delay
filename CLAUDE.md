@@ -50,12 +50,12 @@ Neo4j, Airflow, Pub/Sub, BigQuery and LangGraph **do not count**. Keep any of th
 
 | Source | Content | How obtained | Right to use | Size / rows |
 |---|---|---|---|---|
-| **BTS On-Time Performance** (Reporting Carrier) | Per-leg schedule/actual times, delay causes, tail number, operating vs marketing carrier | Monthly zip downloads → GCS | US federal public data | **TODO:** fill in actual full-history row count + raw/Parquet size (target 2003–2025, ~75 GB raw) |
+| **BTS On-Time Performance** (Reporting Carrier) | Per-leg schedule/actual times, delay causes, tail number, operating vs marketing carrier | Monthly zip downloads → GCS | US federal public data | **149,718,295 legs**, 2003–2025 (276 monthly files), **65 GB uncompressed CSV** (measured). Full run `bts-full-12090534` (Dec 9): 112.6M chained legs, continuity 99.60%; 1.72B delay minutes, late aircraft 38.3%. **TODO:** Parquet size |
 | **NOAA hourly (ISD / LCD)** | Station observations near airports | NOAA bulk download → GCS | US federal public data | **TODO** |
 | **SEC EDGAR (10-K text + XBRL financials)** | Carrier cost lines; filing text for Atlas Search | EDGAR API (needs a `User-Agent` header with contact email) | Public filings | **TODO** |
 | **DOT Form 41** (if used) | Airline cost detail by carrier | BTS TranStats | US federal public data | **TODO** |
 
-**Big-data rule: risk to manage.** The brief says the data must *not fit in a laptop's memory or disk*, or be streaming. ~75 GB raw might be read as "fits on a laptop disk." Make the case with **actual numbers**: uncompressed size, row count (hundreds of millions of legs), and the cost of the rotation self-join × hourly weather join at full history. If the numbers look borderline, add the streaming insurance in §7.
+**Big-data rule: risk to manage.** The brief says the data must *not fit in a laptop's memory or disk*, or be streaming. 65 GB raw (measured) fits on a laptop disk, so argue memory, not disk: 65 GB is ~4× a 16 GB laptop's RAM before any join. Make the case with **actual numbers**: uncompressed size, row count (149.7M legs), and the cost of the rotation self-join × hourly weather join at full history. If the numbers look borderline, add the streaming insurance in §7.
 
 **Hard parts (name them + how we handled each):**
 1. **Rotation ordering:** sort legs within a tail-day by actual departure time, not scheduled time. Sorting by schedule interleaved cross-day chains; the fix took continuity from 98.6% to 99.4%.
