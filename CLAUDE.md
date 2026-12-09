@@ -50,7 +50,7 @@ Neo4j, Airflow, Pub/Sub, BigQuery and LangGraph **do not count**. Keep any of th
 
 | Source | Content | How obtained | Right to use | Size / rows |
 |---|---|---|---|---|
-| **BTS On-Time Performance** (Reporting Carrier) | Per-leg schedule/actual times, delay causes, tail number, operating vs marketing carrier | Monthly zip downloads → GCS | US federal public data | **149,718,295 legs**, 2003–2025 (276 monthly files), **65 GB uncompressed CSV** (measured). Full run `bts-full-12090534` (Dec 9): 112.6M chained legs, continuity 99.60%; 1.72B delay minutes, late aircraft 38.3%. **TODO:** Parquet size |
+| **BTS On-Time Performance** (Reporting Carrier) | Per-leg schedule/actual times, delay causes, tail number, operating vs marketing carrier | Monthly zip downloads → GCS | US federal public data | **149,718,295 legs**, 2003–2025 (276 monthly files), **65 GB uncompressed CSV** (measured). Full run `bts-full-12090534` (Dec 9): 112.6M chained legs, continuity 99.60%; 1.72B delay minutes, late aircraft 38.3%. Parquet (Snappy, by Year/Month): `curated/flights` 1.69 GiB, `curated/rotation` 2.63 GiB |
 | **NOAA hourly (ISD / LCD)** | Station observations near airports | NOAA bulk download → GCS | US federal public data | **TODO** |
 | **SEC EDGAR (10-K text + XBRL financials)** | Carrier cost lines; filing text for Atlas Search | EDGAR API (needs a `User-Agent` header with contact email) | Public filings | **TODO** |
 | **DOT Form 41** (if used) | Airline cost detail by carrier | BTS TranStats | US federal public data | **TODO** |
