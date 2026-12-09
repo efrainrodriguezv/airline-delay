@@ -1,0 +1,7 @@
+# Local analysis (EDA notebook, DuckDB checks). Spark jobs run on Dataproc Serverless and need none of this.
+duckdb>=1.1
+pandas>=2.0
+numpy>=1.26
+matplotlib>=3.8
+jupyterlab>=4.0
+ipykernel>=6.0
