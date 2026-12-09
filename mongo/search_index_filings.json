@@ -1,0 +1,17 @@
+{
+  "analyzer": "lucene.english",
+  "searchAnalyzer": "lucene.english",
+  "mappings": {
+    "dynamic": false,
+    "fields": {
+      "text": { "type": "string", "analyzer": "lucene.english" },
+      "section_title": { "type": "string", "analyzer": "lucene.english" },
+      "company": [ { "type": "string", "analyzer": "lucene.standard" }, { "type": "token" } ],
+      "carrier": { "type": "token" },
+      "section": { "type": "token" },
+      "form": { "type": "token" },
+      "fiscal_year": { "type": "number" },
+      "filing_date": { "type": "token" }
+    }
+  }
+}
