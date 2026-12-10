@@ -49,6 +49,8 @@ Live MCP answer (Dec 10): the low-cost carriers amplify. Allegiant 108.3% (14 of
 Frontier 105.7% (34/39), JetBlue 104.8% (27/33), Southwest 103.5% (80/94). The network majors absorb part of
 the delay: American 95.0%, Delta 87.0%, United 80.9% (only 15 of 54 hubs amplify). Talking point: tight
 point-to-point turns have no slack, hub-and-spoke banks have some.
+Verified in DuckDB (Workbench, Dec 10): identical for all 10 carriers (hubs rated, amplifying hubs, weighted %).
+DuckDB also names the worst hub per carrier, e.g. Southwest ROC 146.5%, Frontier BDL 141.0%, American SNA 139.4%.
 
 ## Q2. "Which carrier lost the most to propagated delay in 2025, and which hub cost it most?"
 
@@ -59,6 +61,8 @@ Expected (cost mapper run, Dec 9): American (AA) $827.3M base (2025 dollars);
 top hub DFW about $169M, 20% of AA's total.
 Live MCP answer (Dec 10): AA $827,294,388.30 (9,332,142 late-aircraft min), DFW $169.4M = 20.5%, DFW pass-through
 82.5%. Next: Southwest $762.5M (DEN), Delta $401.6M (ATL), United $396.5M (DEN), PSA $264.9M (DCA).
+Verified in DuckDB (Workbench, Dec 10): all five carriers match to the cent, same top hubs and shares
+(AA 827,294,388.30, DFW 169,438,606.65 = 20.5%).
 
 ## Q3. "What did American's latest 10-K say about air traffic control and delays?" (Atlas Search)
 
@@ -88,6 +92,10 @@ Live MCP answer (Dec 10), AA 10-K for FY2025, Risk Factors
 - `AA-2025-1A-089`: a disruption at a hub from ATC delays, weather, etc. "could result in the cancellation or delay
   of a significant portion of our flights". This ties to our Q2 finding that DFW carries 20% of AA's cost.
 
+Verified in DuckDB (Workbench, Dec 10): all three `_id`s exist, are AA FY2025 Risk Factors, and contain both
+"air traffic control" and "delay". Keyword scan: AA has 4 FY2025 passages with both phrases, so search
+returned 3 of 4 in its top 3. WN and NK have the most (5 each).
+
 ## Q4. "Which carrier pays the most propagated-delay cost per flight it flew in 2025?"
 
 MQL: `find` on `carrier_profiles` `{year: 2025}`, sort `{propagated_cost_per_leg_usd: -1}`, limit 5.
@@ -95,6 +103,7 @@ DuckDB check: `demo_q4_cost_per_leg.sql`.
 Expected: PSA (OH) about $1,116 per flown leg, Frontier (F9) $1,049, American $865; network average $564.
 Live MCP answer (Dec 10): PSA $1,115.92 (237,341 flown legs), Frontier $1,048.82, American $865.39,
 Allegiant $760.60, JetBlue $735.33.
+Verified in DuckDB (Workbench, Dec 10): same five carriers, same values to the cent; network average $563.65.
 Caveat to say out loud: one industry-average $/min for every carrier, so regionals are overstated.
 
 ## What to say if asked "how do you know Claude didn't make it up?"
