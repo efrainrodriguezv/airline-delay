@@ -1,0 +1,1 @@
+airports.csv: OurAirports (public domain), https://github.com/davidmegginson/ourairports-data, filtered Dec 10 2026 to the 394 airports in hub_amplification. PBI and ISN (closed) added by hand.

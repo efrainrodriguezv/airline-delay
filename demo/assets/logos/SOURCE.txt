@@ -1,0 +1,2 @@
+Airline logos downloaded by demo/fetch_logos.py from https://pics.avs.io/240/80/{code}.png
+Used only to identify each carrier next to its data. Trademarks belong to their owners.

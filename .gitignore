@@ -8,6 +8,7 @@ __pycache__/
 # Data never goes in the repo (see README for sources)
 data/
 *.csv
+!demo/assets/airports.csv
 *.csv.gz
 *.zip
 *.parquet
