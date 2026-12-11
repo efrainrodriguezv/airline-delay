@@ -26,7 +26,10 @@ When an aircraft arrives late, every later leg it flies that day starts late too
 ## 2. Architecture
 
 ![Architecture](docs/architecture.png)
-<!-- EFRAIN: export a real diagram to docs/architecture.png (rubric #5 asks for a diagram; CLAUDE.md §5 says image, not only ASCII). Until then the Mermaid version below renders on GitHub. -->
+
+Orange boxes are the class tools that count toward the three. The image is drawn by `docs/architecture_diagram.py`; the same flow as text:
+
+<details><summary>Mermaid version</summary>
 
 ```mermaid
 flowchart LR
@@ -41,6 +44,8 @@ flowchart LR
   MONGO --> MCP[MongoDB MCP server]
   MCP --> CLAUDE[Claude<br/>analyst Q&A, answers checked vs DuckDB]
 ```
+
+</details>
 
 Each class tool has one job:
 
@@ -68,7 +73,8 @@ No data is committed to this repo. Every source is public.
 | **Airlines for America, U.S. Passenger Carrier Delay Costs** | 2025 cost per block minute ($98.41) split into crew, fuel, maintenance, ownership, other | Published table, [airlines.org](https://airlines.org/dataset/u-s-passenger-carrier-delay-costs/) (from DOT Form 41) | One row per cost component | Public, cited |
 | **OurAirports + US Census boundaries** | Airport coordinates and state outlines for the hub maps | Downloaded by the EDA notebook into `data/reference/` | Small | Public domain / open |
 
-<!-- EFRAIN: the proposal and CLAUDE.md mention NOAA hourly weather and SEC XBRL financials. Neither made it into the pipeline. Either drop them here and in the deck, or say plainly in "Limitations" that they were cut for time. Don't claim them. -->
+**Why there is no weather feed.** The proposal planned to join NOAA hourly weather to separate weather delay from propagated delay. BTS already does that split: every delayed leg carries minutes by cause (carrier, weather, NAS, security, late aircraft). The cost model prices **only late-aircraft minutes**, so weather delay is excluded from the cost by design. The NOAA join, and SEC XBRL financials for carrier-specific cost rates, are listed under future work (§6) rather than claimed as delivered sources.
+<!-- EFRAIN: honest framing per your call. Note BTS weather minutes cover only "extreme" weather; ordinary weather is booked under NAS. That is why NOAA still matters as future work, not as a gap in the cost number. -->
 
 **Big-data rule.** 65 GB of raw CSV is about four times the memory of a 16 GB laptop before any join, and the rotation step needs a window over all 149.7M legs partitioned by tail number and day. That is why the transform runs on Spark.
 
@@ -203,7 +209,12 @@ Method: BTS late-aircraft minutes, attributed to the operating carrier, times th
 - One industry-average cost per minute for every carrier; this overstates regionals, whose minutes are cheaper.
 - Airline cost only; passenger time and missed connections are not modeled.
 - Propagation is measured within one aircraft's day; crew and passenger connections are not chained.
-<!-- EFRAIN: add the NOAA/XBRL cut here if you keep it out. -->
+
+### Future work
+
+- **NOAA hourly weather join.** BTS books only extreme weather as "weather"; ordinary weather lands in NAS delay. Matching NOAA stations to airports by hour (UTC) would show how much NAS and late-aircraft delay starts with weather, for example on the BOS–LGA afternoons.
+- **SEC XBRL financials.** Carrier-specific cost per minute from each airline's reported crew, fuel and maintenance lines, instead of one industry average. Needs a carrier-to-SEC-entity bridge; several regionals are subsidiaries or private.
+- **Crew and passenger chains**, so propagation is followed beyond one aircraft.
 
 ## 7. Demo: Claude over the MongoDB MCP server
 
