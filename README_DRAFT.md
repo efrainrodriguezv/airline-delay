@@ -5,23 +5,40 @@ DRAFT for Efrain to rewrite in his own words. Not final.
 - No secrets, URIs or bucket names in here. Keep it that way.
 -->
 
-# Airline delay propagation: where it spreads and what it costs
+# Flightwise: who should pay for a late airplane?
 
-**ADSP 32030 Scalable Data Systems and AI Pipelines, final project.** Efrain Rodriguez, December 2026.
+**Activity-based costing for propagated airline delay, built on 149.7M US flights.**
+ADSP 32030 Scalable Data Systems and AI Pipelines, final project. Efrain Rodriguez, December 2026. Slides: [`slides/Flightwise_Final_Presentation.pdf`](slides/Flightwise_Final_Presentation.pdf).
+
+**The answer up front.** Propagated delay cost US airlines **$3.89B in 2025** and **$57.4B since 2004**. **38.3%** of all delay minutes are inherited from an earlier flight, not caused where they are recorded. Some hubs add delay (Southwest at ROC passes on 146.5% of what it receives), others absorb it (United's hubs, 81%). Costing delay where it shows up cannot tell them apart.
 
 ## 1. The problem
 
-**Question:** where does delay propagate through a US airline's network, and what does that propagated delay cost the carrier?
+**Question:** where does delay propagate through an airline's network, what does it cost, and who should own that cost?
 
-When an aircraft arrives late, every later leg it flies that day starts late too. BTS calls this *late-aircraft delay*, and it is the single largest cause of delay in the US system: **38.3% of all 1.72 billion delay minutes from 2003 to 2025**. It is also the cause an airline controls most directly, through schedule buffer, turn times and spare aircraft.
+When an aircraft arrives late, every later leg it flies that day starts late too. BTS calls this *late-aircraft delay*, and it is the single largest cause of delay in the US system: **38.3% of 1.72 billion delay minutes, 2003–2025**. Today that cost lands on the station where the delay shows up, not where it started.
 
-**Audience:** airline network-planning and strategy teams benchmarking against peers, and the consultants who advise them.
+**Who has the problem: the airline CFO.** Delay cost feeds station budgets, hub scorecards and route profitability, so it has to land on the right hub.
 
-**What a good answer changes:** it shows which carriers and hubs amplify delay most and puts a dollar figure on it, which points to where extra buffer or spare aircraft would pay back. It also yields practical scheduling advice (see the BOS–LGA finding in §6).
+**Why it matters.** Booked where it shows up, inherited delay penalizes hubs that absorb it and hides hubs that create it. Decisions follow the wrong numbers.
 
-**Positioning:** this is a diagnostic and research asset built entirely on public data. Airlines have better internal data, and firms such as Cirium, OAG and FlightAware sell reliability analytics. The value here is a reproducible, peer-comparable view at full 23-year history.
+**What a good answer changes.** Trace each minute to the activity that caused it: fair accountability, process fixes at the right hubs, and a true view of where profit is lost.
 
-<!-- EFRAIN: rubric #1 wants "specific, named audience, why it matters, what changes". Consider naming the consultant use case (BOS-LGA) in one sentence up top. -->
+### The product: Flightwise Advisory
+
+A consulting engagement with a tool: partners use it to show an airline CFO who causes delay cost and what to do about it.
+
+1. **Accountability.** Charge each hub for the delay it adds, not the delay it inherits.
+2. **Process fixes per hub.** Find the stations that amplify delay and fix turns, buffers and spares there.
+3. **True profitability.** See where the company actually loses money to delay, by carrier, hub and year.
+
+**Business lens: activity-based costing.** This framing comes from my MBA managerial-accounting coursework, not from this course; I use it as a lens on this course's pipeline. In the RegionFly case, overhead allocated on the wrong base made good routes look unprofitable, and cutting them made results worse. In the VMD case, operations was charged for costs it didn't control, and the argument was about allocation, not performance. Here the cost driver is the late inbound aircraft, and the rotation chain tells us which hub it came from.
+
+**The cost driver: hub pass-through.** For each carrier, airport and year, pass-through is the share of a late inbound aircraft's delay that shows up again on its next departure. **Above 100%, the hub adds delay** and should own the excess. **Below 100%, it absorbs delay** and is over-charged today.
+
+**Honest positioning.** This is built entirely on public data; airlines have better internal data, and firms such as Cirium, OAG and FlightAware sell reliability analytics. The value is a reproducible, peer-comparable view at full 23-year history, and a costing argument a CFO can act on.
+
+<!-- EFRAIN: rewrite in your words. The RegionFly/VMD sentences paraphrase your slide 4; check they match how the cases actually went. -->
 
 ## 2. Architecture
 
@@ -97,7 +114,10 @@ notebooks/01_eda.ipynb           EDA over curated Parquet (DuckDB)
 notebooks/02_cost_mapper.ipynb   propagated delay minutes -> dollars per carrier and hub; writes serving JSONL
 notebooks/eda_helpers.py         shared DuckDB/plot helpers
 mongo/                           Atlas loader, EDGAR fetcher, Atlas Search index + demo
-docs/                            course brief, GCP guardrails, figures/
+demo/app.py                      Streamlit "Flightwise Advisory" briefing app, read live from Atlas
+verification/MCP_DEMO.md         the four MCP demo questions, their MQL, and DuckDB checks
+slides/                          final presentation (PPTX + PDF)
+docs/                            course brief, GCP guardrails, architecture.png, figures/
 .env.example                     every setting the code reads; copy to .env (gitignored)
 ```
 
@@ -157,9 +177,10 @@ python mongo/search_demo.py          # sample Atlas Search queries
 ```bash
 duckdb < verification/late_aircraft_share.sql      # Spark totals recomputed in DuckDB
 python verification/ask_it_twice_cost_mql.py       # AA 2025 propagated cost: three MQL paths vs DuckDB
+python verification/run_demo_checks.py             # DuckDB checks for the four MCP demo answers (no Mongo needed)
 ```
 
-**Step 6. Claude over the MongoDB MCP server:** see §7.
+**Step 6. Demos:** the Streamlit app and Claude over the MongoDB MCP server, see §7.
 
 **Shut down** any Dataproc batches or clusters and stop the Workbench instance when done (`docs/GCP_GUARDRAILS.md`).
 
@@ -167,7 +188,7 @@ python verification/ask_it_twice_cost_mql.py       # AA 2025 propagated cost: th
 
 ### EDA (149.7M legs, 2003–2025)
 
-<!-- EFRAIN: pick 3-4 figures max for the README; the rest live in docs/figures. -->
+<!-- EFRAIN: pick 3-4 figures max for the README. The Mac copy of docs/figures has only .gitkeep (figures were pushed from Workbench); git pull before submitting and check these image links render on GitHub. -->
 ![Delay minutes by cause](docs/figures/eda_04_delay_minutes_by_cause.png)
 ![Late-aircraft share through the day](docs/figures/eda_07_delay_through_the_day.png)
 
@@ -192,10 +213,33 @@ Method: BTS late-aircraft minutes, attributed to the operating carrier, times th
 
 - **2025: 43.9M late-aircraft minutes = $3.89B base ($1.80–4.32B)**, the highest in the series.
 - **2004–2025 total: $57.4B base ($26.5–63.7B).**
-- By carrier, 2025 base: American $827M, Southwest $762M, Delta $402M, United $396M.
-- Per leg, PSA ($1,116) and Frontier ($1,049) lead; the network average is $564.
-- American's DFW hub alone is $169M, 20% of AA's total, with 82% of inbound late-aircraft delay passed through to the next leg. Southwest's DEN, LAS and DAL pass through **more than 100%**: those stations amplify delay instead of absorbing it.
-- Regional carriers fly 25% of legs and carry 22% of the cost.
+- By operating carrier, 2025 base: American $827.3M, Southwest $762.5M, Delta $401.6M, United $396.5M, PSA $264.9M.
+- Per flight flown, PSA ($1,116) and Frontier ($1,049) lead; American is $865 against a $564 network average.
+- Only late-aircraft minutes are priced, so weather delay is excluded by design.
+
+### Who caused it: hubs that add or absorb delay
+
+**American books a fifth of its delay cost at DFW.** Of American's $827.3M in 2025, **$169.4M (20.5%) is booked at DFW**. DFW passes on 82.5% of the late inbound delay it receives, so it absorbs the rest. Costed where delay shows up, DFW carries $169.4M including delay created upstream. Activity-based costing moves that share back to the hubs that caused it.
+
+**Same delay, different blame.** Hub pass-through by carrier, 2024, weighted by late inbound turns (hubs need 200+ late inbound turns to be rated):
+
+| Carrier | Pass-through | Reading |
+|---|---|---|
+| Allegiant | 108.3% | adds delay (14 of 16 rated hubs above 100%) |
+| Frontier | 105.7% | adds delay |
+| JetBlue | 104.8% | adds delay |
+| Southwest | 103.5% | adds delay |
+| American | 95.0% | absorbs some |
+| Delta | 87.0% | absorbs some |
+| United | 80.9% | absorbs most (15 of 54 rated hubs amplify) |
+
+Worst single hubs in 2024: Southwest at ROC 146.5%, Frontier at BDL 141.0%, American at SNA 139.4%. Tight point-to-point turns have no slack; hub-and-spoke banks have some.
+
+### What the CFO does
+
+- **Charge hubs for the delay they add**, using pass-through as the cost driver, instead of the delay that shows up there.
+- **Fix amplifying stations first:** turns, buffers and spare aircraft at hubs above 100%.
+- **Read profitability on caused cost**, by carrier, hub and year, not on where cost happened to land.
 
 ### Ask it twice
 
@@ -203,28 +247,58 @@ Method: BTS late-aircraft minutes, attributed to the operating carrier, times th
 |---|---|---|---|
 | Legs, months, chained legs, continuity, late-aircraft share | Spark job | DuckDB over Parquet | All five match (149,718,295 / 276 / 112.59M / 99.60% / 38.31%) |
 | American 2025 propagated cost, base | DuckDB SQL: $827,294,388.30 | MQL: sum of hub docs, stored profile, minutes × rate | All four match to the cent |
+| MCP demo answers Q1–Q4 | Claude over MCP (MQL on Atlas) | DuckDB from the raw legs | All four match |
+
+DuckDB never reads Mongo, so a match means the serving layer and Claude's reading of it are both right.
 
 ### Limitations
 
+- **Cost is booked at the departure station today.** Pass-through shows which hubs add or absorb delay, not yet the full origin chain of each minute.
+- Weather is excluded from cost by design: only late-aircraft minutes are priced.
 - One industry-average cost per minute for every carrier; this overstates regionals, whose minutes are cheaper.
 - Airline cost only; passenger time and missed connections are not modeled.
 - Propagation is measured within one aircraft's day; crew and passenger connections are not chained.
 
 ### Future work
 
+- **Full origin attribution.** Trace each late-aircraft minute up the rotation chain to the hub that started it. The rotation table already links 112.6M legs, so this is a query, not new data.
 - **NOAA hourly weather join.** BTS books only extreme weather as "weather"; ordinary weather lands in NAS delay. Matching NOAA stations to airports by hour (UTC) would show how much NAS and late-aircraft delay starts with weather, for example on the BOS–LGA afternoons.
 - **SEC XBRL financials.** Carrier-specific cost per minute from each airline's reported crew, fuel and maintenance lines, instead of one industry average. Needs a carrier-to-SEC-entity bridge; several regionals are subsidiaries or private.
 - **Crew and passenger chains**, so propagation is followed beyond one aircraft.
 
-## 7. Demo: Claude over the MongoDB MCP server
+## 7. See the tool live
 
-<!-- PLACEHOLDER: the MCP demo is being built in a separate thread. Fill in once it runs:
-- How to configure the MongoDB MCP server in Claude (read-only user; connection string from env, never in a file in this repo)
-- The 3-4 scripted questions and Claude's answers (screenshots in docs/figures/mcp_*.png)
-- For each answer, the DuckDB query in verification/ that confirms it, and whether it matched
--->
+### Flightwise Advisory (Streamlit)
 
-_Coming soon._
+A partner at Flightwise Advisory, a fictional consultancy, walks an airline CFO through what propagated delay costs, hub by hub. Every number is read live from MongoDB Atlas, read-only. Details and run steps in [`demo/README.md`](demo/README.md).
+
+| Tab | What it shows | Query behind it |
+|---|---|---|
+| 1 Industry | $3.89B in 2025, $57.4B since 2004 | `$group` of `carrier_profiles` by year |
+| 2 Your airline | American $827.3M, #1; hub map with DFW at 20.5% | `find` on profiles + `hub_amplification` |
+| 3 Peers | Cost per flight vs peers; hub pass-through vs low-cost carriers | same pipeline as MCP question 1 |
+| 4 10-K | The airline's own risk factors on ATC delays, with EDGAR link | Atlas Search on `filings_text` |
+
+The sidebar picks airline, year (2015–2025) and $/min scenario (low $40.96, base $88.65, high $98.41).
+
+```bash
+pip install -r demo/requirements.txt
+export MONGODB_URI=...          # from your Atlas account; never commit it
+cd demo && streamlit run app.py
+```
+
+### Claude over the MongoDB MCP server
+
+Claude Desktop runs the official MongoDB MCP server with `--readOnly`; the connection string lives only in the local Claude config, outside this repo. An analyst asks in plain English, and every answer is checked against DuckDB from the raw legs. Full MQL and setup in [`verification/MCP_DEMO.md`](verification/MCP_DEMO.md).
+
+| Question | Claude's answer (MQL over Atlas) | DuckDB check |
+|---|---|---|
+| Which carrier's hubs amplify delay most in 2024? | Allegiant 108.3%, Frontier 105.7%, JetBlue 104.8% … United 80.9% | Identical, 10 carriers |
+| Who lost the most to propagated delay in 2025, and where? | American $827,294,388.30; DFW $169.4M = 20.5% | Same 5 carriers, to the cent |
+| What did American's latest 10-K say about ATC and delays? | 3 FY2025 risk-factor passages, quoted with EDGAR link (Atlas Search) | Passage IDs exist and contain the quoted words |
+| Who pays the most per flight in 2025? | PSA $1,115.92, Frontier $1,048.82, American $865.39 | Same values, to the cent |
+
+**How do we know Claude didn't make it up?** Every number comes from a tool call we can show, and the same number is recomputed from the raw legs in DuckDB with no Mongo in the loop.
 
 ## 8. Use of AI
 
