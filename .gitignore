@@ -29,5 +29,7 @@ service-account*.json
 # OS / editor / logs
 .DS_Store
 .idea/
+~$*
 .vscode/
 *.log
+.venv-demo/
